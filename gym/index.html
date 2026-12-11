@@ -48,7 +48,7 @@ h1 span { color: var(--hero-mark); }
 .card-title b { display: block; font-size: 17px; line-height: 1.25; margin-bottom: 2px; }
 .meta { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: center; }
 .chip { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.chip.back { color: var(--back); } .chip.biceps { color: var(--biceps); } .chip.triceps { color: var(--triceps); }
+.chip.core, .chip.glutes { color: var(--accent); } .chip.back { color: var(--back); } .chip.biceps { color: var(--biceps); } .chip.triceps { color: var(--triceps); }
 .target { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--accent); }
 .card-body { padding: 0 14px 14px; border-top: 1px solid var(--line); }
 
@@ -60,6 +60,7 @@ h1 span { color: var(--hero-mark); }
 .mode button i { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .2s; }
 .mode button[aria-checked="true"] { background: var(--accent); }
 .mode button[aria-checked="true"] i { transform: translateX(22px); }
+.bw { font-size: 13px; color: var(--muted); text-align: center; }
 .backnote { margin: 12px 0 0; padding: 10px 12px; border-left: 4px solid var(--biceps); background: var(--surface-2); border-radius: 8px; font-size: 14.5px; }
 .sets { margin-top: 12px; }
 .set { display: grid; grid-template-columns: 28px 1fr 1fr 48px; gap: 8px; align-items: center; margin-bottom: 8px; }
@@ -140,7 +141,7 @@ nav button[aria-current="true"] { color: var(--accent); border-top-color: var(--
 
 <script>
 const REST_SECONDS = 75;
-const GROUPS = { back: 'Спина', biceps: 'Біцепс', triceps: 'Трицепс' };
+const GROUPS = { core: 'Кор', glutes: 'Сідниці', back: 'Спина', biceps: 'Біцепс', triceps: 'Трицепс' };
 const ALL = [
   { id: 'lat-pulldown', en: 'Lat pulldown', name: 'Тяга верхнього блока до грудей', group: 'back', sets: 3, reps: '10–12', equip: 'Блочний тренажер, широка рукоять',
     start: 'Спробуй 20–30 кг і підкоригуй.',
@@ -220,9 +221,42 @@ const ALL = [
             'Випрями руки.'],
     cues: ['Плечова частина рук нерухома й вертикальна.', 'Поперек притиснутий до лави.'],
     mistake: 'Розводити лікті в сторони або брати завелику вагу. Гантелі над обличчям — контроль понад усе.' },
+  { id: 'bird-dog', en: 'Bird dog exercise', name: 'Bird-dog: рука й нога навхрест', group: 'core', bw: true, sets: 2, reps: '8 на бік', equip: 'Килимок',
+    steps: ['Стань навкарачки: долоні під плечима, коліна під стегнами, спина рівна.',
+            'Напруж живіт, ніби чекаєш легкого поштовху.',
+            'Одночасно витягни праву руку вперед і ліву ногу назад до лінії корпуса.',
+            'Затримайся на 5 секунд, повернися й поміняй бік.'],
+    cues: ['Таз не розвертається й не гойдається — уяви склянку води на попереку.', 'Ногу піднімай не вище таза.'],
+    mistake: 'Задирати ногу й прогинати поперек або поспішати.' },
+  { id: 'side-plank', en: 'Side plank from knees', name: 'Бічна планка з колін', group: 'core', bw: true, unit: 'сек', sets: 2, reps: '20 с на бік', equip: 'Килимок',
+    steps: ['Ляж на бік, лікоть під плечем, коліна зігнуті під 90°.',
+            'Підніми таз, щоб тіло від колін до плечей було прямою лінією.',
+            'Тримай 10–20 секунд, рівно дихай. Опустися й поміняй бік.'],
+    cues: ['Таз подай уперед, не складайся в стегнах.', 'Стало легко? Випрями ноги й спирайся на стопи.'],
+    mistake: 'Провисати тазом або завалювати верхнє плече вперед.' },
+  { id: 'curl-up', en: 'McGill curl up', name: 'Полегшений curl-up', group: 'core', bw: true, sets: 2, reps: '6', equip: 'Килимок',
+    steps: ['Ляж на спину. Одна нога пряма, друга зігнута. Долоні підклади під поперек, щоб зберегти його природний вигин.',
+            'Напруж живіт і підніми голову та плечі на кілька сантиметрів — як одне ціле.',
+            'Затримайся на 5–8 секунд, спокійно дихай, опустися.',
+            'Половину повторів зроби з іншою зігнутою ногою.'],
+    cues: ['Поперек не рухається й не притискається до підлоги.', 'Шия нейтральна, підборіддя не тягни до грудей.'],
+    mistake: 'Перетворювати вправу на звичайне скручування. Піднімаються лише голова й лопатки, зовсім трохи.' },
+  { id: 'dead-bug', en: 'Dead bug exercise', name: 'Dead bug: «мертвий жук»', group: 'core', bw: true, sets: 2, reps: '8 на бік', equip: 'Килимок',
+    steps: ['Ляж на спину, руки витягни до стелі, стегна й коліна зігнуті під 90°.',
+            'Напруж живіт, поперек у нейтральному положенні.',
+            'Повільно опусти праву руку за голову й випрями ліву ногу над підлогою.',
+            'Повернися й поміняй бік.'],
+    cues: ['Рухайся лише настільки, наскільки поперек лишається нерухомим.', 'Видих, коли рука й нога йдуть униз.'],
+    mistake: 'Прогинати поперек, коли нога опускається. Якщо так виходить — опускай ногу менше.' },
+  { id: 'glute-bridge', en: 'Glute bridge', name: 'Сідничний місток', group: 'glutes', bw: true, sets: 3, reps: '12', equip: 'Килимок',
+    steps: ['Ляж на спину, коліна зігнуті, стопи на ширині таза близько до сідниць.',
+            'Напруж живіт і сідниці, підніми таз до прямої лінії від колін до плечей.',
+            'Затримайся на 2 секунди, стискаючи сідниці, і повільно опустися.'],
+    cues: ['Рух іде від сідниць, а не від попереку.', 'Угорі ребра опущені, без прогину.'],
+    mistake: 'Підніматися надто високо й прогинати поперек.' },
 ];
 const NORMAL_IDS = ['lat-pulldown', 'seated-row', 'db-row', 'db-curl', 'pushdown', 'hammer-curl', 'oh-extension'];
-const BACK_IDS = ['lat-pulldown', 'machine-row', 'incline-row', 'db-curl', 'pushdown', 'hammer-curl', 'lying-extension'];
+const BACK_IDS = ['bird-dog', 'side-plank', 'curl-up', 'dead-bug', 'glute-bridge', 'lat-pulldown', 'machine-row', 'incline-row', 'db-curl', 'pushdown', 'hammer-curl', 'lying-extension'];
 // Extra instructions shown in the lower-back-friendly mode
 const BACK_NOTES = {
   'lat-pulldown': 'Сиди рівно, не відхиляйся назад і не прогинайся. Візьми вагу трохи меншу.',
@@ -266,7 +300,7 @@ function ensureCurrent() {
 const fmtKg = v => (v === '' || v == null) ? '–' : String(v);
 const fmtDate = iso => new Date(iso).toLocaleDateString('uk-UA', { weekday: 'short', day: 'numeric', month: 'short' });
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const setsText = sets => sets.map(s => `${fmtKg(s.kg)}×${s.reps || '–'}`).join(', ');
+const setsText = sets => sets.map(s => (s.kg === '' || s.kg == null) ? `${s.reps || '–'}` : `${s.kg}×${s.reps || '–'}`).join(', ');
 // Ukrainian plural: 1 підхід, 2 підходи, 5 підходів
 function plural(n, one, few, many) {
   const a = n % 10, b = n % 100;
@@ -299,7 +333,7 @@ function workoutView() {
         <span class="num">${allDone ? '✓' : i + 1}</span>
         <span class="card-title"><b>${esc(ex.name)}</b>
           <span class="meta"><span class="chip ${ex.group}">${GROUPS[ex.group]}</span><span>${esc(ex.equip)}</span></span></span>
-        <span class="target">${ex.sets} × ${parseInt(ex.reps) === +ex.reps ? ex.reps : esc(ex.reps.split(' ')[0])}</span>
+        <span class="target">${ex.sets} × ${parseInt(ex.reps) === +ex.reps ? ex.reps : esc(ex.reps.split(' ')[0])}${ex.unit ? ' с' : ''}</span>
       </button>
       ${open ? `<div class="card-body">
         ${back && BACK_NOTES[ex.id] ? `<p class="backnote"><b>Для попереку:</b> ${esc(BACK_NOTES[ex.id])}</p>` : ''}
@@ -307,14 +341,14 @@ function workoutView() {
           <ol>${ex.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
           <h4>На що звернути увагу</h4><ul>${ex.cues.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
           <h4>Типова помилка</h4><p>${esc(ex.mistake)}</p>
-          <h4>Початкова вага</h4><p>${esc(ex.start)} Останні 2 повтори мають бути важкими, але з чистою технікою.</p>
+          ${ex.bw ? '' : `<h4>Початкова вага</h4><p>${esc(ex.start)} Останні 2 повтори мають бути важкими, але з чистою технікою.</p>`}
           <p><a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Подивитися відео з технікою ↗</a></p>
         </div></details>
-        <p class="last">${ex.reps.includes(' ') ? `Повторів: ${esc(ex.reps)}. ` : ''}${prev ? `Минулого разу (${fmtDate(prev.date)}): ${esc(setsText(prev.sets))} (кг×повтори)` : 'Перший раз — запиши вагу, щоб наступного разу мати орієнтир.'}</p>
+        <p class="last">${ex.reps.includes(' ') ? `Норма: ${esc(ex.reps)}. ` : ''}${prev ? `Минулого разу (${fmtDate(prev.date)}): ${esc(setsText(prev.sets))}${ex.bw ? '' : ' (кг×повтори)'}` : ex.bw ? 'Без ваги. Запиши, скільки вийшло, щоб наступного разу мати орієнтир.' : 'Перший раз — запиши вагу, щоб наступного разу мати орієнтир.'}</p>
         <div class="sets">${sets.map((s, n) => `<div class="set">
           <span class="set-n">${n + 1}</span>
-          <label class="field"><input type="text" inputmode="decimal" autocomplete="off" aria-label="Вага, підхід ${n + 1}" data-ex="${ex.id}" data-set="${n}" data-f="kg" value="${esc(s.kg ?? '')}" placeholder="0"><span>кг</span></label>
-          <label class="field"><input type="text" inputmode="numeric" autocomplete="off" aria-label="Повтори, підхід ${n + 1}" data-ex="${ex.id}" data-set="${n}" data-f="reps" value="${esc(s.reps ?? '')}" placeholder="${parseInt(ex.reps)}"><span>повт.</span></label>
+          ${ex.bw ? '<span class="bw">власна вага</span>' : `<label class="field"><input type="text" inputmode="decimal" autocomplete="off" aria-label="Вага, підхід ${n + 1}" data-ex="${ex.id}" data-set="${n}" data-f="kg" value="${esc(s.kg ?? '')}" placeholder="0"><span>кг</span></label>`}
+          <label class="field"><input type="text" inputmode="numeric" autocomplete="off" aria-label="Повтори, підхід ${n + 1}" data-ex="${ex.id}" data-set="${n}" data-f="reps" value="${esc(s.reps ?? '')}" placeholder="${parseInt(ex.reps)}"><span>${ex.unit || 'повт.'}</span></label>
           <button class="check" data-act="check" data-ex="${ex.id}" data-set="${n}" aria-pressed="${s.done}" aria-label="Позначити підхід ${n + 1} виконаним">✓</button>
         </div>`).join('')}</div>
         <div class="set-actions">
@@ -326,8 +360,8 @@ function workoutView() {
   }).join('');
 
   const mode = `<div class="mode ${back ? 'on' : ''}">
-      <div><b>${back ? 'Щадний режим: болить поперек' : 'Звичайне тренування'}</b>
-        <span>${back ? 'Усі вправи з опорою для корпуса. Різкий біль, біль у нозі чи оніміння — зупинись і звернися до лікаря.' : 'Болить поперек? Увімкни щадний режим.'}</span></div>
+      <div><b>${back ? 'Щадний режим для попереку' : 'Звичайне тренування'}</b>
+        <span>${back ? 'Спершу кор і сідниці, далі руки й спина з опорою для корпуса. Біль, поколювання чи оніміння в сідниці або нозі — зупинись.' : 'Тут є тяги без опори для корпуса. Поки діють обмеження на поперек, тримай щадний режим увімкненим.'}</span></div>
       <button data-act="mode" role="switch" aria-checked="${back}" aria-label="Щадний режим для попереку"><i></i></button>
     </div>`;
   return `${mode}<div class="progress"><i style="width:${total ? done / total * 100 : 0}%"></i></div>
@@ -338,15 +372,26 @@ function workoutView() {
 }
 
 function guideView() {
-  const back = !isBack() ? '' : `<h2>Якщо болить поперек</h2>
+  const back = !isBack() ? '' : `<h2>Щадний режим для попереку</h2>
   <div class="prose">
-    <ul><li>Розминка: ходьба або велотренажер 5 хвилин. Веслування сьогодні пропусти.</li>
-      <li>Жодних нахилів із вагою й тяг без опори: груди або спина завжди на подушці чи лаві.</li>
-      <li>Бери вагу на крок меншу, ніж зазвичай, і рухайся повільно.</li>
-      <li>Гантелі піднімай з лави чи стійки, а не з підлоги; якщо з підлоги — присідай, а не нахиляйся.</li>
-      <li>Не розтягуй поперек через біль. Після тренування — спокійна ходьба 5 хвилин.</li></ul>
-    <h3>Не тренуйся й звернися до лікаря, якщо</h3>
-    <p>Біль різкий, віддає в сідницю чи ногу, є оніміння або слабкість у нозі, або біль з’явився після падіння чи травми.</p>
+    <h3>Мета</h3>
+    <p>Зміцнити кор і сідниці, стабілізувати поперек і поступово повернутися до звичайних навантажень.</p>
+    <h3>Поки що без цього</h3>
+    <ul><li>Станова тяга, присідання з вагою, важкі підйоми.</li>
+      <li>Скручування на прес, нахили з округлою спиною, глибока розтяжка задньої поверхні стегна.</li>
+      <li>Біг, стрибки, ривки й різкі скрутки корпуса.</li>
+      <li>Прогини назад — обережно, без зусилля.</li></ul>
+    <h3>Як тренуватися</h3>
+    <ul><li>Розминка: ходьба або велотренажер з рівною спиною 5 хвилин. Веслування пропусти.</li>
+      <li>У вправах на кор важлива нерухомість попереку, а не кількість. Краще менше повторів, але чисто.</li>
+      <li>У тягах і вправах на руки груди або спина завжди на подушці чи лаві.</li>
+      <li>Гантелі бери з лави чи стійки, а не з підлоги.</li>
+      <li>Щодня поза залом — ходьба 30–60 хвилин.</li></ul>
+    <h3>Припини вправу, якщо</h3>
+    <p>З’явився біль, поколювання чи оніміння в сідниці або нижче коліна — під час вправи чи наступного ранку. Наступного разу цю вправу пропусти.</p>
+    <h3>Терміново до лікаря, якщо</h3>
+    <p>Слабкість у стопі чи нозі, оніміння в промежині, проблеми із сечовипусканням або кишківником.</p>
+    <p>Це загальні рекомендації, а не призначення лікаря. Звір план з лікарем або фізіотерапевтом.</p>
   </div>`;
   return `${back}<h2>Перед початком</h2>
   <div class="prose">
@@ -364,7 +409,7 @@ function guideView() {
   <h2>Під час тренування</h2>
   <div class="prose">
     <ul><li>Відпочивай 60–90 секунд між підходами — таймер запускається, коли відмічаєш підхід.</li>
-      <li>Усе тренування займає приблизно 45–55 хвилин.</li>
+      <li>Усе тренування займає близько години.</li>
       <li>Тренажер зайнятий? Переходь до наступної вправи й повернися пізніше.</li>
       <li>Не знаєш, як налаштувати тренажер? Запитай чергового тренера — саме для цього він у залі.</li>
       <li>Пий воду маленькими ковтками. Протирай обладнання й повертай вагу на місце.</li></ul>
