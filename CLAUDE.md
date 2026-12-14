@@ -7,6 +7,9 @@
 `.github/workflows/pages.yml`. The UI is in Ukrainian; form-video searches are in
 English. It is separate from the React/MobX app in `src/`.
 
+The Workout tab has two places: Gym (arms and back, with a back-friendly mode that is
+on by default) and Home (a core-and-glutes routine on a mat, no equipment).
+
 ## Training constraints for the gym log
 
 This repository is public. Keep medical details (diagnoses, scan results, dates,

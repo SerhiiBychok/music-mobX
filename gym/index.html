@@ -52,6 +52,9 @@ h1 span { color: var(--hero-mark); }
 .target { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--accent); }
 .card-body { padding: 0 14px 14px; border-top: 1px solid var(--line); }
 
+.place { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface-2); border-radius: 12px; padding: 4px; margin-bottom: 12px; }
+.place button { padding: 10px; border-radius: 9px; font-weight: 700; font-size: 15px; color: var(--muted); }
+.place button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
 .mode { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
 .mode.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
 .mode div { flex: 1; font-size: 13px; color: var(--muted); }
@@ -123,7 +126,7 @@ nav button[aria-current="true"] { color: var(--accent); border-top-color: var(--
 <body>
 <header><div>
   <div class="eyebrow" id="dateLabel"></div>
-  <h1>Руки <span>і</span> спина</h1>
+  <h1 id="title">Руки <span>і</span> спина</h1>
 </div></header>
 <main id="app"></main>
 
@@ -140,7 +143,7 @@ nav button[aria-current="true"] { color: var(--accent); border-top-color: var(--
 </div></nav>
 
 <script>
-const REST_SECONDS = 75;
+const restSeconds = () => isHome() ? 45 : 75;
 const GROUPS = { core: 'Кор', glutes: 'Сідниці', back: 'Спина', biceps: 'Біцепс', triceps: 'Трицепс' };
 const ALL = [
   { id: 'lat-pulldown', en: 'Lat pulldown', name: 'Тяга верхнього блока до грудей', group: 'back', sets: 3, reps: '10–12', equip: 'Блочний тренажер, широка рукоять',
@@ -254,7 +257,21 @@ const ALL = [
             'Затримайся на 2 секунди, стискаючи сідниці, і повільно опустися.'],
     cues: ['Рух іде від сідниць, а не від попереку.', 'Угорі ребра опущені, без прогину.'],
     mistake: 'Підніматися надто високо й прогинати поперек.' },
+  { id: 'front-plank', en: 'Forearm plank', name: 'Планка на передпліччях', group: 'core', bw: true, unit: 'сек', sets: 3, reps: '20 с', equip: 'Килимок',
+    steps: ['Стань на передпліччя й коліна, лікті під плечима.',
+            'Випрями ноги й зіприся на носки: тіло — пряма лінія від п’ят до потилиці.',
+            'Напруж живіт і сідниці, тримай 10–20 секунд, рівно дихай.'],
+    cues: ['Таз не провисає й не стирчить угору.', 'Важко тримати лінію? Роби з колін.'],
+    mistake: 'Провисати в попереку. Щойно таз пішов униз — закінчуй підхід, навіть якщо час не вийшов.' },
+  { id: 'clamshell', en: 'Clamshell exercise', name: 'Clamshell: «мушля» на боці', group: 'glutes', bw: true, sets: 2, reps: '12 на бік', equip: 'Килимок',
+    steps: ['Ляж на бік, коліна зігнуті приблизно під 90°, стопи разом, голова на руці.',
+            'Напруж живіт. Не розвертаючи таз, підніми верхнє коліно — стопи лишаються разом.',
+            'Затримайся на секунду й повільно опусти.'],
+    cues: ['Таз нерухомий, рухається лише стегно.', 'Має пекти збоку сідниці.'],
+    mistake: 'Відкочуватися тазом назад, щоб підняти коліно вище.' },
 ];
+// Home plan: core first, no equipment; [exercise id, sets]
+const HOME_PLAN = [['bird-dog', 3], ['side-plank', 3], ['curl-up', 3], ['dead-bug', 3], ['front-plank', 3], ['glute-bridge', 3], ['clamshell', 2]];
 const NORMAL_IDS = ['lat-pulldown', 'seated-row', 'db-row', 'db-curl', 'pushdown', 'hammer-curl', 'oh-extension'];
 const BACK_IDS = ['bird-dog', 'side-plank', 'curl-up', 'dead-bug', 'glute-bridge', 'lat-pulldown', 'machine-row', 'incline-row', 'db-curl', 'pushdown', 'hammer-curl', 'lying-extension'];
 // Extra instructions shown in the lower-back-friendly mode
@@ -285,7 +302,10 @@ function lastSets(exId) {
   return null;
 }
 const isBack = () => state.mode !== 'normal';
-const plan = () => (isBack() ? BACK_IDS : NORMAL_IDS).map(id => ALL.find(x => x.id === id));
+const isHome = () => state.place === 'home';
+const plan = () => isHome()
+  ? HOME_PLAN.map(([id, sets]) => ({ ...ALL.find(x => x.id === id), sets }))
+  : (isBack() ? BACK_IDS : NORMAL_IDS).map(id => ALL.find(x => x.id === id));
 function ensureCurrent() {
   if (!state.current) state.current = { startedAt: null, entries: {} };
   const entries = state.current.entries;
@@ -311,6 +331,7 @@ function plural(n, one, few, many) {
 const app = document.getElementById('app');
 function render() {
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === tab));
+  document.getElementById('title').innerHTML = isHome() ? 'Кор <span>вдома</span>' : 'Руки <span>і</span> спина';
   document.getElementById('dateLabel').textContent =
     new Date().toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · для початківців';
   app.innerHTML = tab === 'workout' ? workoutView() : tab === 'guide' ? guideView() : historyView();
@@ -359,13 +380,20 @@ function workoutView() {
     </section>`;
   }).join('');
 
+  const home = isHome();
+  const place = `<div class="place" role="tablist">
+      <button data-act="place" data-place="gym" role="tab" aria-selected="${!home}">Зал</button>
+      <button data-act="place" data-place="home" role="tab" aria-selected="${home}">Вдома</button>
+    </div>`;
+  const homeNote = `<div class="mode on"><div><b>Кор і сідниці, без обладнання</b>
+      <span>Потрібен лише килимок. Поперек у всіх вправах нерухомий. Біль, поколювання чи оніміння в сідниці або нозі — зупинись.</span></div></div>`;
   const mode = `<div class="mode ${back ? 'on' : ''}">
       <div><b>${back ? 'Щадний режим для попереку' : 'Звичайне тренування'}</b>
         <span>${back ? 'Спершу кор і сідниці, далі руки й спина з опорою для корпуса. Біль, поколювання чи оніміння в сідниці або нозі — зупинись.' : 'Тут є тяги без опори для корпуса. Поки діють обмеження на поперек, тримай щадний режим увімкненим.'}</span></div>
       <button data-act="mode" role="switch" aria-checked="${back}" aria-label="Щадний режим для попереку"><i></i></button>
     </div>`;
-  return `${mode}<div class="progress"><i style="width:${total ? done / total * 100 : 0}%"></i></div>
-    <div class="progress-label"><span>Виконано підходів: ${done} з ${total}</span><span>Відпочинок ${REST_SECONDS} с</span></div>
+  return `${place}${home ? homeNote : mode}<div class="progress"><i style="width:${total ? done / total * 100 : 0}%"></i></div>
+    <div class="progress-label"><span>Виконано підходів: ${done} з ${total}</span><span>Відпочинок ${restSeconds()} с</span></div>
     ${cards}
     <button class="btn" data-act="finish">Завершити тренування</button>
     ${done ? '<button class="btn secondary" data-act="discard">Скасувати й почати заново</button>' : ''}`;
@@ -387,6 +415,37 @@ function guideView() {
       <li>У тягах і вправах на руки груди або спина завжди на подушці чи лаві.</li>
       <li>Гантелі бери з лави чи стійки, а не з підлоги.</li>
       <li>Щодня поза залом — ходьба 30–60 хвилин.</li></ul>
+    <h3>Припини вправу, якщо</h3>
+    <p>З’явився біль, поколювання чи оніміння в сідниці або нижче коліна — під час вправи чи наступного ранку. Наступного разу цю вправу пропусти.</p>
+    <h3>Терміново до лікаря, якщо</h3>
+    <p>Слабкість у стопі чи нозі, оніміння в промежині, проблеми із сечовипусканням або кишківником.</p>
+    <p>Це загальні рекомендації, а не призначення лікаря. Звір план з лікарем або фізіотерапевтом.</p>
+  </div>`;
+  if (isHome()) return `<h2>Тренування вдома</h2>
+  <div class="prose">
+    <h3>Мета</h3>
+    <p>Максимально зміцнити кор і сідниці, щоб вони тримали поперек нерухомим під час будь-яких рухів.</p>
+    <h3>Як часто</h3>
+    <ul><li>4–6 разів на тиждень, близько 30 хвилин. Ці вправи не перевантажують хребет, тож їх можна робити й у дні залу.</li>
+      <li>Щодня — ходьба 30–60 хвилин.</li></ul>
+    <h3>Розминка</h3>
+    <p>3–5 хвилин ходьби по кімнаті або на місці, колові рухи плечима. Без нахилів і скруток.</p>
+    <h3>Головне правило</h3>
+    <ul><li>Перед кожним повтором напруж живіт, ніби чекаєш легкого поштовху, і дихай, не розслабляючи його.</li>
+      <li>Поперек не рухається: ні прогину, ні округлення. Рухаються лише руки й ноги.</li>
+      <li>Якість важливіша за кількість. Форма зіпсувалась — підхід закінчено.</li></ul>
+    <h3>Як ускладнювати</h3>
+    <ul><li>Спершу додавай повтори з короткими затримками (до 10 секунд), а не довгі утримання.</li>
+      <li>Коли всі підходи даються чисто два тренування поспіль: бічна планка — з прямих ніг, планка з колін — з носків, місток — затримка 5 секунд угорі.</li>
+      <li>Змінюй лише одну вправу за раз і стеж за самопочуттям наступного ранку.</li></ul>
+  </div>
+  <h2>Обмеження</h2>
+  <div class="prose">
+    <h3>Поки що без цього</h3>
+    <ul><li>Скручування й підйоми корпуса на прес, «велосипед», підйоми прямих ніг лежачи.</li>
+      <li>Нахили з округлою спиною й глибока розтяжка задньої поверхні стегна.</li>
+      <li>Біг, стрибки, берпі, різкі скрутки корпуса.</li>
+      <li>«Супермен», «човник» та інші прогини назад із зусиллям.</li></ul>
     <h3>Припини вправу, якщо</h3>
     <p>З’явився біль, поколювання чи оніміння в сідниці або нижче коліна — під час вправи чи наступного ранку. Наступного разу цю вправу пропусти.</p>
     <h3>Терміново до лікаря, якщо</h3>
@@ -434,7 +493,7 @@ function historyView() {
       for (const d of done) { n++; vol += (parseFloat(d.kg) || 0) * (parseInt(d.reps) || 0); }
       return `<div class="h-row"><span>${esc(ex.name)}</span><span>${esc(setsText(done))}</span></div>`;
     }).join('');
-    return `<div class="prose"><h3>${fmtDate(s.date)}</h3>
+    return `<div class="prose"><h3>${fmtDate(s.date)}${s.place === 'home' ? ' · вдома' : ''}</h3>
       <p class="h-stats">${n} ${plural(n, 'підхід', 'підходи', 'підходів')}${s.minutes ? ` · ${s.minutes} хв` : ''} · загальний об’єм ${Math.round(vol).toLocaleString('uk-UA')} кг</p>
       ${rows}<button class="link-danger" data-act="del-session" data-i="${i}">Видалити тренування</button></div>`;
   }).join('');
@@ -479,7 +538,16 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (!b) return;
   const act = b.dataset.act, cur = ensureCurrent(), sets = b.dataset.ex && cur.entries[b.dataset.ex];
-  if (act === 'mode') { state.mode = isBack() ? 'normal' : 'back'; openId = null; }
+  if (act === 'place') {
+    state.place = b.dataset.place; openId = null;
+    // Each place has its own set counts: start clean if nothing is logged yet, otherwise top up
+    if (!Object.values(cur.entries).some(e => e.some(y => y.done))) state.current = null;
+    else for (const ex of plan()) {
+      const e = cur.entries[ex.id];
+      while (e && e.length < ex.sets) e.push({ kg: e.length ? e[e.length - 1].kg : '', reps: '', done: false });
+    }
+  }
+  else if (act === 'mode') { state.mode = isBack() ? 'normal' : 'back'; openId = null; }
   else if (act === 'toggle') openId = openId === b.dataset.ex ? '' : b.dataset.ex;
   else if (act === 'check') {
     const s = sets[+b.dataset.set];
@@ -491,7 +559,7 @@ document.addEventListener('click', e => {
       const next = sets[+b.dataset.set + 1];
       if (next && next.kg === '') next.kg = s.kg;
       const allSetsDone = plan().every(x => cur.entries[x.id].every(y => y.done));
-      if (!allSetsDone) startTimer(REST_SECONDS);
+      if (!allSetsDone) startTimer(restSeconds());
       if (sets.every(x => x.done)) {
         const nextEx = plan().find(x => cur.entries[x.id].some(y => !y.done));
         openId = nextEx ? nextEx.id : '';
@@ -504,7 +572,7 @@ document.addEventListener('click', e => {
     const any = Object.values(cur.entries).some(e => e.some(y => y.done));
     if (!any) { alert('Спершу відміть хоча б один підхід.'); return; }
     if (!confirm('Завершити й зберегти це тренування?')) return;
-    state.history.unshift({ date: new Date().toISOString(),
+    state.history.unshift({ date: new Date().toISOString(), place: isHome() ? 'home' : 'gym',
       minutes: cur.startedAt ? Math.max(1, Math.round((Date.now() - cur.startedAt) / 60000)) : 0, entries: cur.entries });
     state.current = null; openId = null; stopTimer(); tab = 'history';
   }
